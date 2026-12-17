@@ -32,7 +32,8 @@ jobs:
 
       - name: Run EOD quotes getter
         run: |
-          message="EOD quotes update `date '+%Y-%m-%d'`"
+          message="EOD quotes update `date +%Y-%m-%d`"
+          git pull --rebase
           
           python main_eod.py
           
