@@ -28,8 +28,8 @@ jobs:
 
       - name: Run EOM quotes getter
         run: |
-          message="EOM quotes update `date '+%Y-%m-%d'`"
-          
+          message="EOM quotes update `date +%Y-%m-%d`"
+          git pull --rebase
           python main_eom.py
           
           if [ -z $(git status --porcelain) ];
