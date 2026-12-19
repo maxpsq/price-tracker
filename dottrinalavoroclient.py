@@ -1,6 +1,7 @@
 from requests import get
 from itertools import batched
 from bs4 import BeautifulSoup
+from epoch import last_day_of_month
 import traceback
 import logging
 
@@ -8,7 +9,20 @@ import logging
 def url():
     return f"https://www.dottrinalavoro.it/tfr-il-coefficiente-di-rivalutazione"
 
-
+MONTHS = {
+    'dicembre': 12,
+    'novembre': 11,
+    'ottobre': 10,
+    'settembre': 9,
+    'agosto': 8,
+    'luglio': 7,
+    'giugno': 6,
+    'maggio': 5,
+    'aprile': 4,
+    'marzo': 3,
+    'febbraio': 2,
+    'gennaio': 1
+}
 
 def rivalutazione_tfr(dummy):
 
@@ -22,16 +36,22 @@ def rivalutazione_tfr(dummy):
         # take the last coefficient or 'december'
         take_last = True
         for tr in soup.find_all( get_table_records() ):
-            for year, month, _, coeff in batched( tr.find_all('td'), n=4 ):
-                if take_last or month.get_text() == 'dicembre':
-                    cs = coeff.get_text().strip().replace(',', '.')
-                    if cs == '':
+            for year_tag, month_tag, _, coeff_tag in batched( tr.find_all('td'), n=4 ):
+                month = month_tag.get_text()
+                try: 
+                    m = MONTHS[month]
+                except KeyError:
+                    continue
+                year = year_tag.get_text()
+                coeff = coeff_tag.get_text().strip().replace(',', '.')
+                if take_last or m == 12:
+                    if coeff == '':
                         continue
                     else:
                         take_last = False
-                    y = int(year.get_text())
-                    c = float( cs )
-                    entries[0:0] = [[y, c]]
+                    d = f"{last_day_of_month( int(year), m ):%Y-%m-%d}"
+                    c = float( coeff )
+                    entries[0:0] = [[d, c]]
         return entries
 
     except (Exception) as e:
